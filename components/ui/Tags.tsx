@@ -16,8 +16,8 @@ const Tags = async () => {
       <div className="w-full text-xl tags xl:px-10 text-white">
         <Link href={`/`} className="hover:underline">{`All (${count})`}</Link>
         {tags.map((tag) => (
-          <Link href={`/tag/${tag.name}`} key={tag.id}>
-            <div className="my-2 hover:underline">
+          <Link href={`/tag/${encodeURIComponent(tag.name)}`} key={tag.id}>
+            <div className="xl:my-2 hover:underline">
               {`${tag.name} (${tag.count})`}
             </div>
           </Link>

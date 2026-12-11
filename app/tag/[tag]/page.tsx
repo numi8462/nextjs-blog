@@ -1,17 +1,25 @@
 import { getCachedPostsByTag } from "@/services/notion-service";
 import React from "react";
+import { notFound } from "next/navigation";
+import { safeDecode } from "@/services/safe-decode";
 import Sidebar from "@/components/ui/Sidebar";
 import Tags from "@/components/ui/Tags";
 import BlogCard from "@/components/BlogCard";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ui/ScrollToTop";
 
-export const revalidate = 3600;
+export const revalidate = 60;
 export const dynamicParams = true;
 
+// 빌드 때는 생성하지 않고, 첫 방문 때 생성해 캐시(ISR)
+export async function generateStaticParams() {
+  return [];
+}
+
 const TagPage = async ({ params }) => {
-  const { tag } = await params;
+  const tag = safeDecode((await params).tag);
   const posts = await getCachedPostsByTag(tag);
+  if (!posts.length) notFound();
 
   return (
     <div className="min-h-screen bg-black-100">

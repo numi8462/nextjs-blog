@@ -4,6 +4,9 @@ import {
   getCachedPublishedPosts,
   getCachedSingleBlogPost,
 } from "@/services/notion-service";
+import { canOptimize } from "@/image-hosts";
+import { safeDecode } from "@/services/safe-decode";
+import Link from "next/link";
 import Sidebar from "@/components/ui/Sidebar";
 import SearchBar from "@/components/ui/Tags";
 import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
@@ -16,7 +19,8 @@ import remarkGfm from "remark-gfm";
 import ScrollToTop from "@/components/ui/ScrollToTop";
 import type { Metadata } from "next";
 
-export const revalidate = 3600;
+// 노션 변경이 약 1분 안에 반영되도록 짧게 설정
+export const revalidate = 60;
 export const dynamicParams = true;
 
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
@@ -27,7 +31,7 @@ export async function generateStaticParams(): Promise<{ slug: string }[]> {
 
 export async function generateMetadata({ params }): Promise<Metadata> {
   const { slug } = await params;
-  const p = await getCachedSingleBlogPost(slug);
+  const p = await getCachedSingleBlogPost(safeDecode(slug));
 
   if (!p) {
     return {
@@ -37,37 +41,6 @@ export async function generateMetadata({ params }): Promise<Metadata> {
   }
 
   const post = p.post;
-  const tags = p.post.tags;
-
-  let defaultCoverUrl =
-    "https://raw.githubusercontent.com/numi8462/nextjs-blog/refs/heads/main/public/cover/webdev.png";
-
-  if (typeof post.cover !== "string") {
-    switch (true) {
-      case tags.some((tag) => tag.name === "weekly"):
-        defaultCoverUrl =
-          "https://raw.githubusercontent.com/numi8462/nextjs-blog/main/public/cover/weeklypaper.png";
-        break;
-      case tags.some((tag) => tag.name === "programmers"):
-        defaultCoverUrl =
-          "https://raw.githubusercontent.com/numi8462/nextjs-blog/main/public/cover/programmers.png";
-        break;
-      case tags.some((tag) => tag.name === "codeit"):
-        defaultCoverUrl =
-          "https://raw.githubusercontent.com/numi8462/nextjs-blog/main/public/cover/codeit.png";
-        break;
-      case tags.some((tag) => tag.name === "javascript"):
-        defaultCoverUrl =
-          "https://raw.githubusercontent.com/numi8462/nextjs-blog/main/public/cover/js.jpeg";
-        break;
-      default: // Optional default case if none of the tags match
-        break;
-    }
-  }
-  const coverUrl =
-    typeof post.cover === "string" ? post.cover : defaultCoverUrl;
-
-  // console.log("URL:" + coverUrl);
 
   return {
     title: `${post.title} - Ylog`,
@@ -77,7 +50,7 @@ export async function generateMetadata({ params }): Promise<Metadata> {
       description: post.description || "",
       images: [
         {
-          url: coverUrl,
+          url: post.cover,
           width: 1200,
           height: 630,
           alt: post.title,
@@ -88,12 +61,12 @@ export async function generateMetadata({ params }): Promise<Metadata> {
 }
 
 const Post = async ({ params }) => {
-  const p = await getCachedSingleBlogPost((await params).slug);
+  const { slug } = await params;
+  const p = await getCachedSingleBlogPost(safeDecode(slug));
 
   if (!p) {
     notFound();
   }
-  // console.log(p);
   const post = p.post;
 
   return (
@@ -103,9 +76,9 @@ const Post = async ({ params }) => {
         <ScrollToTop />
         <main className="mx-auto flex justify-between">
           <Sidebar />
-          <article className="prose max-w-3xl mt-10 mx-auto font-nanum p-5 popupFromLeft w-[100vw]">
+          <article className="prose max-w-3xl mt-2 xl:mt-10 mx-auto font-nanum p-5 popupFromLeft w-full min-w-0">
             <div className="flex flex-col justify-center items-center">
-              <h1 className="block text-white text-7xl font-bold font-nanum max-md:text-5xl text-center mb-4 leading-[5rem] word-break-keep-all">
+              <h1 className="block text-white text-7xl font-bold font-nanum max-md:text-5xl text-center mb-4 leading-[5rem] max-md:leading-[3.75rem] word-break-keep-all break-words">
                 {post.title}
               </h1>
 
@@ -113,15 +86,15 @@ const Post = async ({ params }) => {
                 <span className="flex items-center justify-between text-white font-bold">
                   <p>Updated: {dayjs(post.created).format("YYYY-MM-DD")}</p>
                 </span>
-                <span className="block space-x-4">
+                <span className="flex flex-wrap gap-4">
                   {post.tags.map((tag) => (
-                    <a
-                      href={`/nextjs-blog/tag/${tag.name}`}
+                    <Link
+                      href={`/tag/${encodeURIComponent(tag.name)}`}
                       key={tag.id}
                       className="bg-white text-black px-4 py-2 text-lg rounded-xl no-underline hover:bg-yellow"
                     >
                       {tag.name}
-                    </a>
+                    </Link>
                   ))}
                 </span>
               </div>
@@ -129,6 +102,7 @@ const Post = async ({ params }) => {
               <Image
                 className="rounded-xl object-cover"
                 src={post.cover}
+                unoptimized={!canOptimize(post.cover)}
                 alt="cover image"
                 layout="responsive"
                 width={100}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Noto_Sans_KR, Fugaz_One, Nanum_Gothic } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 
 const notoSansKr = Noto_Sans_KR({
@@ -52,6 +53,19 @@ export default function RootLayout({
                 className={`${notoSansKr.className} ${fugaz_one.variable} ${nanum_gothic.variable}`}
             >
                 {children}
+                <Script
+                    id="google-tag-manager"
+                    strategy="afterInteractive"
+                    src="https://www.googletagmanager.com/gtag/js?id=G-DLNS1CL25M"
+                />
+                <Script id="google-tag-manager-script">
+                    {`
+                        window.dataLayer = window.dataLayer || [];
+                        function gtag(){dataLayer.push(arguments);}
+                        gtag('js', new Date());
+                        gtag('config', 'G-DLNS1CL25M');
+                    `}
+                </Script>
             </body>
         </html>
     );

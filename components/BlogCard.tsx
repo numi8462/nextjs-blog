@@ -1,4 +1,5 @@
 import { BlogPost } from '@/@types/schema';
+import { canOptimize } from '@/image-hosts';
 import dayjs from 'dayjs';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -10,14 +11,15 @@ type BlogCardProps = {
 
 const BlogCard: FunctionComponent<BlogCardProps> = ({ post }) => {
   return (
-    <Link href={`/blog/${post.slug}`}>
-      <div className="flex flex-col flex-1 max-w-[600px]">
+    <Link href={`/blog/${post.slug}`} className="w-full max-w-[600px]">
+      <div className="flex flex-col w-full">
         <div className="flex flex-col gap-2 relative group ">
           <Image
-            className="rounded-xl object-cover aspect-video"
+            className="rounded-xl object-cover aspect-video w-full"
             height={300}
             width={600}
             src={post.cover}
+            unoptimized={!canOptimize(post.cover)}
             alt="cover image"
           />
           <div
@@ -47,7 +49,7 @@ const BlogCard: FunctionComponent<BlogCardProps> = ({ post }) => {
             </h4>
           </span>
           <span className="flex items-center">
-            <h3 className="text-4xl font-bold leading-normal max-sm:text-2xl word-break-keep-allt">
+            <h3 className="text-4xl font-bold leading-normal max-sm:text-2xl word-break-keep-all break-words min-w-0">
               {post.title}
             </h3>
           </span>

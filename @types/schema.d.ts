@@ -1,10 +1,3 @@
-export type Tag = {
-  count: ReactNode;
-  color: string;
-  id: string;
-  name: string;
-};
-
 export type BlogPost = {
   id: string;
   cover: string;
