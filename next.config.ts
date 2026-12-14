@@ -3,7 +3,11 @@ import { IMAGE_HOSTS } from "./image-hosts";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "DENY" },
+  // iframe 삽입은 이 블로그 자신과 포트폴리오에서만 허용
+  {
+    key: "Content-Security-Policy",
+    value: "frame-ancestors 'self' https://portfolio-mac-gamma.vercel.app",
+  },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
